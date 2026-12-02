@@ -1,0 +1,42 @@
+[
+  {
+    "id": "dosen-1",
+    "nidn": "0612047801",
+    "name": "Dr. Budi Santoso, M.Kom.",
+    "email": "budi.santoso@kampus.ac.id",
+    "phone": "0812-3456-7801",
+    "program": "Teknik Informatika",
+    "position": "Lektor Kepala",
+    "status": "Aktif"
+  },
+  {
+    "id": "dosen-2",
+    "nidn": "0621098502",
+    "name": "Nina Kurniawati, M.Kom.",
+    "email": "nina.kurniawati@kampus.ac.id",
+    "phone": "0813-4567-8502",
+    "program": "Sistem Informasi",
+    "position": "Lektor",
+    "status": "Aktif"
+  },
+  {
+    "id": "dosen-3",
+    "nidn": "0605038003",
+    "name": "Dr. Arif Wibowo, S.E., M.M.",
+    "email": "arif.wibowo@kampus.ac.id",
+    "phone": "0815-5678-8003",
+    "program": "Manajemen",
+    "position": "Lektor Kepala",
+    "status": "Aktif"
+  },
+  {
+    "id": "dosen-4",
+    "nidn": "0614078204",
+    "name": "Ir. Rina Puspita, M.T.",
+    "email": "rina.puspita@kampus.ac.id",
+    "phone": "0817-6789-8204",
+    "program": "Teknik Sipil",
+    "position": "Asisten Ahli",
+    "status": "Aktif"
+  }
+]

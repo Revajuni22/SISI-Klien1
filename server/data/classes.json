@@ -1,0 +1,27 @@
+[
+  {
+    "id": "kelas-if101-a",
+    "code": "IF101-A",
+    "course": "Algoritma dan Pemrograman",
+    "lecturer": "Dr. Budi Santoso, M.Kom.",
+    "day": "Senin",
+    "time": "08:00-10:30",
+    "room": "R.201",
+    "capacity": 35,
+    "status": "Aktif",
+    "studentIds": [
+      "42742f6b-3232-4732-820e-5ebe97dfcfbb"
+    ]
+  },
+  {
+    "id": "kelas-si203-a",
+    "code": "SI203-A",
+    "course": "Analisis dan Perancangan Sistem",
+    "lecturer": "Nina Kurniawati, M.Kom.",
+    "day": "Rabu",
+    "time": "10:00-12:30",
+    "room": "R.105",
+    "capacity": 35,
+    "status": "Aktif"
+  }
+]

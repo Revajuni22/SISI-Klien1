@@ -1,0 +1,52 @@
+[
+  {
+    "id": "mk-1",
+    "code": "IF101",
+    "name": "Algoritma dan Pemrograman",
+    "sks": 3,
+    "semester": 1,
+    "program": "Teknik Informatika",
+    "lecturer": "Dr. Budi Santoso, M.Kom.",
+    "status": "Aktif"
+  },
+  {
+    "id": "mk-2",
+    "code": "IF204",
+    "name": "Struktur Data",
+    "sks": 3,
+    "semester": 3,
+    "program": "Teknik Informatika",
+    "lecturer": "Dr. Budi Santoso, M.Kom.",
+    "status": "Aktif"
+  },
+  {
+    "id": "mk-3",
+    "code": "SI203",
+    "name": "Analisis dan Perancangan Sistem",
+    "sks": 3,
+    "semester": 4,
+    "program": "Sistem Informasi",
+    "lecturer": "Nina Kurniawati, M.Kom.",
+    "status": "Aktif"
+  },
+  {
+    "id": "mk-4",
+    "code": "MN102",
+    "name": "Pengantar Manajemen",
+    "sks": 2,
+    "semester": 1,
+    "program": "Manajemen",
+    "lecturer": "Dr. Arif Wibowo, S.E., M.M.",
+    "status": "Aktif"
+  },
+  {
+    "id": "mk-5",
+    "code": "TS301",
+    "name": "Mekanika Tanah",
+    "sks": 3,
+    "semester": 5,
+    "program": "Teknik Sipil",
+    "lecturer": "Ir. Rina Puspita, M.T.",
+    "status": "Aktif"
+  }
+]

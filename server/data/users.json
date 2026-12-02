@@ -1,0 +1,18 @@
+[
+  {
+    "username": "admin",
+    "email": "admin@kampus.ac.id",
+    "password": "admin123",
+    "name": "Administrator Kampus",
+    "role": "admin"
+  },
+  {
+    "username": "reva",
+    "email": "reva@kampus.ac.id",
+    "password": "mahasiswa123",
+    "name": "Reva Juni Pratama",
+    "role": "mahasiswa",
+    "nim": "A11.2024.16063",
+    "major": "Teknik Informatika"
+  }
+]

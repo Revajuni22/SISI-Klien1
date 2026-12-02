@@ -1,0 +1,30 @@
+[
+  {
+    "id": "42742f6b-3232-4732-820e-5ebe97dfcfbb",
+    "name": "Alesya Humaria Rinjani",
+    "email": "alesya@gmail.com",
+    "nim": "K11.2040.2725",
+    "major": "Kedokteran"
+  },
+  {
+    "id": "a11-2024-16063",
+    "name": "Reva Juni Pratama",
+    "email": "revajunipratama@gmail.com",
+    "nim": "A11.2024.16063",
+    "major": "Teknik Informatika"
+  },
+  {
+    "id": "a11-2024-16064",
+    "name": "Nadia Putri",
+    "email": "nadia@kampus.ac.id",
+    "nim": "A11.2024.16064",
+    "major": "Sistem Informasi"
+  },
+  {
+    "id": "a11-2024-16065",
+    "name": "Bima Saputra",
+    "email": "bima@kampus.ac.id",
+    "nim": "A11.2024.16065",
+    "major": "Teknik Sipil"
+  }
+]

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bukti Tugas 4 - React Router DOM</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #e9eef5; color: #17243a; font: 14px/1.5 Arial, sans-serif; }
+      header, section { width: min(1120px, calc(100% - 40px)); margin: 24px auto; }
+      header, .code-card { padding: 24px 30px; border-radius: 12px; background: #fff; }
+      header h1 { margin: 0 0 8px; font-size: 28px; }
+      header p, .capture p { margin: 0; color: #61708a; }
+      section h2 { margin: 0 0 10px; font-size: 19px; }
+      .capture { break-after: page; page-break-after: always; }
+      iframe { display: block; width: 100%; height: 610px; margin-top: 16px; border: 1px solid #cbd5e1; background: white; }
+      .code-page { break-after: page; page-break-after: always; }
+      .code-card { margin: 14px 0; }
+      .code-card h3 { margin: 0 0 10px; font-size: 14px; color: #1d4e89; }
+      pre { margin: 0; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; color: #1b2b43; font: 10px/1.4 Consolas, "Courier New", monospace; }
+      .hint { margin-top: 16px; padding: 12px 15px; border-left: 4px solid #2563eb; background: #eff5ff; color: #31415b; }
+      @page { size: A4 landscape; margin: 12mm; }
+      @media print {
+        body { background: white; font-size: 12px; }
+        header, section { width: 100%; margin: 0; }
+        header { padding: 0 0 12px; border-bottom: 1px solid #cbd5e1; border-radius: 0; }
+        .capture { padding-top: 12px; }
+        iframe { height: 160mm; border: 0; }
+        .code-card { padding: 16px 20px; border: 1px solid #e1e7f0; border-radius: 6px; }
+        pre { font-size: 9px; }
+        .hint { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Tugas 4 — Implementasi React Router DOM</h1>
+      <p>Dokumentasi tampilan website dan cuplikan kode routing, autentikasi, serta parameter mahasiswa.</p>
+      <p class="hint">Untuk membuat satu PDF: tekan Ctrl+P pada halaman ini, pilih “Save as PDF”, lalu simpan sebagai <strong>Tugas-4-React-Router-DOM.pdf</strong>.</p>
+    </header>
+
+    <section class="capture">
+      <h2>Screenshot hasil — Halaman Login</h2>
+      <p>Route: <code>/login</code></p>
+      <iframe sandbox="allow-scripts allow-forms" src="/login" title="Screenshot halaman login"></iframe>
+    </section>
+
+    <section class="capture">
+      <h2>Screenshot hasil — Dashboard Admin</h2>
+      <p>Route: <code>/admin</code></p>
+      <iframe src="/admin" title="Screenshot dashboard admin"></iframe>
+    </section>
+
+    <section class="capture">
+      <h2>Screenshot hasil — Daftar Mahasiswa</h2>
+      <p>Route: <code>/admin/mahasiswa</code>; menu Mahasiswa menunjukkan status aktif.</p>
+      <iframe src="/admin/mahasiswa" title="Screenshot daftar mahasiswa"></iframe>
+    </section>
+
+    <section class="capture">
+      <h2>Screenshot hasil — Detail Mahasiswa</h2>
+      <p>Route: <code>/admin/mahasiswa/a11-2024-16063</code></p>
+      <iframe src="/admin/mahasiswa/a11-2024-16063" title="Screenshot detail mahasiswa"></iframe>
+    </section>
+
+    <section class="code-page">
+      <h2>Screenshot kode — Routing dan Protected Route (<code>src/App.jsx</code>)</h2>
+      <div class="code-card">
+        <h3>Route bertingkat, Outlet Admin, dan parameter detail</h3>
+        <pre><code>&lt;Routes&gt;
+  &lt;Route element={&lt;AuthLayout /&gt;}&gt;
+    &lt;Route path="/login" element={&lt;Login session={session} api={api} dashboardFor={dashboardFor} /&gt;} /&gt;
+  &lt;/Route&gt;
+  &lt;Route element={&lt;ProtectedRoute session={session} role="admin" /&gt;}&gt;
+    &lt;Route path="/admin" element={&lt;AdminLayout user={session.user} onUserChange={session.setUser} /&gt;}&gt;
+      &lt;Route index element={&lt;AdminDashboard api={api} /&gt;} /&gt;
+      &lt;Route path="mahasiswa" element={&lt;StudentManagement api={api} /&gt;} /&gt;
+      &lt;Route path="mahasiswa/:id" element={&lt;StudentDetail api={api} /&gt;} /&gt;
+    &lt;/Route&gt;
+  &lt;/Route&gt;
+&lt;/Routes&gt;
+
+function ProtectedRoute({ session, role }) {
+  const location = useLocation()
+  if (session.loading) return &lt;Loading /&gt;
+  if (!session.user) return &lt;Navigate to="/login" state={{ from: location }} replace /&gt;
+  if (session.user.role !== role) return &lt;Navigate to={dashboardFor(session.user.role)} replace /&gt;
+  return &lt;Outlet /&gt;
+}</code></pre>
+      </div>
+      <div class="code-card">
+        <h3>Status sesi dari localStorage</h3>
+        <pre><code>const sessionStorageKey = 'kampus-user'
+
+function readStoredUser() {
+  try {
+    const user = JSON.parse(window.localStorage.getItem(sessionStorageKey) || 'null')
+    return user &amp;&amp; typeof user === 'object' &amp;&amp; ['admin', 'mahasiswa'].includes(user.role)
+      ? user
+      : null
+  } catch {
+    return null
+  }
+}
+
+function setUser(nextUser) {
+  if (nextUser) {
+    window.localStorage.setItem(sessionStorageKey, JSON.stringify(nextUser))
+  } else {
+    window.localStorage.removeItem(sessionStorageKey)
+  }
+  setUserState(nextUser)
+}</code></pre>
+      </div>
+    </section>
+
+    <section class="code-page">
+      <h2>Screenshot kode — Layout, Navigasi, dan Detail Mahasiswa</h2>
+      <div class="code-card">
+        <h3>Layout Auth memakai Outlet (<code>src/layouts/AuthLayout.jsx</code>)</h3>
+        <pre><code>import { Outlet } from 'react-router-dom'
+
+export function AuthLayout() {
+  return (
+    &lt;main className="login-page"&gt;
+      &lt;Outlet /&gt;
+      &lt;aside className="login-aside"&gt;
+        {/* konten informasi portal */}
+      &lt;/aside&gt;
+    &lt;/main&gt;
+  )
+}</code></pre>
+      </div>
+      <div class="code-card">
+        <h3>Link ke detail dan useParams (<code>StudentTable.jsx</code>, <code>StudentDetail.jsx</code>)</h3>
+        <pre><code>import { Link, useParams } from 'react-router-dom'
+
+&lt;Link
+  className="detail-button"
+  to={`/admin/mahasiswa/${encodeURIComponent(student.id)}`}
+&gt;
+  Detail
+&lt;/Link&gt;
+
+export function StudentDetail({ api }) {
+  const { id } = useParams()
+  const [result, setResult] = useState(null)
+
+  useEffect(() =&gt; {
+    let active = true
+    api('/students')
+      .then(({ students }) =&gt; {
+        if (active) setResult({ id, student: students.find((item) =&gt; item.id === id) || null })
+      })
+      .catch((requestError) =&gt; {
+        if (active) setResult({ id, error: requestError.message })
+      })
+    return () =&gt; { active = false }
+  }, [api, id])
+}</code></pre>
+      </div>
+    </section>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "admin": {
+    "role": "admin",
+    "permissions": [
+      "dashboard:view",
+      "students:manage",
+      "programs:manage",
+      "courses:manage",
+      "classes:manage",
+      "lecturers:manage",
+      "users:manage",
+      "settings:manage",
+      "student:dashboard",
+      "student:profile"
+    ]
+  },
+  "reva": {
+    "role": "mahasiswa",
+    "permissions": [
+      "student:dashboard"
+    ]
+  }
+}
