@@ -8,7 +8,7 @@
     "start": "node server/index.js",
     "build": "vite build",
     "lint": "eslint .",
-    "test": "node --test server/auth.test.js",
+    "test": "node --test",
     "preview": "vite preview"
   },
   "dependencies": {

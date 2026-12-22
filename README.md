@@ -80,4 +80,16 @@ Proyek menyediakan Blueprint di `render.yaml`. Untuk deploy:
 
 Layanan gratis Render dapat berhenti saat tidak digunakan, dan sistem file-nya tidak persisten. Data akademik serta akun yang didaftarkan tersimpan sebagai JSON, sehingga perubahan tersebut dapat hilang ketika layanan restart atau deploy ulang. Untuk penggunaan berkelanjutan, pindahkan penyimpanan ke database atau persistent disk.
 
+## Deploy frontend di Vercel dan API di Render
+
+Folder `api/` menyediakan Vercel Function yang meneruskan request `/api/*` ke server backend. Dengan begitu, frontend tetap memakai URL Vercel yang sama dan cookie sesi login tetap first-party.
+
+1. Deploy backend ke Render menggunakan Blueprint di atas. Isi variabel akun produksi yang diminta, lalu salin URL layanan Render (misalnya `https://nama-layanan.onrender.com`).
+2. Di Vercel, buka **Project Settings > Environment Variables**, lalu tambahkan `API_BACKEND_URL` dengan URL origin Render tadi. Jangan tambahkan `/api` di akhir.
+3. Redeploy project Vercel agar fungsi proxy membaca variabel baru.
+
+Pastikan **Root Directory** project Vercel menunjuk ke root repository ini (folder yang berisi `package.json` dan `api/`). Setelah deploy, buka `/api/auth/me` pada domain Vercel; endpoint harus mengembalikan JSON (status `401` tanpa sesi juga normal), bukan halaman HTML atau status `404`. Jika mendapat `404`, pastikan deployment terbaru memuat `api/[...path].js`; jika respons JSON menyebut `API_BACKEND_URL`, tambahkan variabel tersebut lalu redeploy. Jangan menaruh kata sandi akun di environment variables Vercel; akun produksi dikonfigurasi di Render.
+
+Setelah itu, Vercel akan meneruskan request login dan API lainnya ke Render.
+
 Jalankan `npm run lint`, `npm test`, dan `npm run build` untuk validasi lokal sebelum deploy.

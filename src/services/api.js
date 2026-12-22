@@ -4,7 +4,17 @@ export async function api(path, options = {}) {
     headers: { 'Content-Type': 'application/json', ...options.headers },
     ...options,
   })
-  const result = await response.json()
+
+  const responseText = await response.text()
+  let result
+  try {
+    result = JSON.parse(responseText)
+  } catch {
+    throw new Error(
+      `API mengembalikan respons bukan JSON (HTTP ${response.status}). Pastikan fungsi /api/* ter-deploy di Vercel dan API_BACKEND_URL mengarah ke backend Render.`,
+    )
+  }
+
   if (!response.ok) throw new Error(result.error || 'Permintaan tidak dapat diproses.')
   return result
 }
