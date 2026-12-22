@@ -50,46 +50,37 @@ Akun contoh hanya untuk pengembangan lokal:
 
 ## API dan akses
 
-API mendengarkan pada `127.0.0.1:3001` secara default. Vite meneruskan permintaan `/api` ke API tersebut. Untuk hosting, server memakai `PORT` dari platform jika tersedia dan mendengarkan pada `0.0.0.0` dalam mode produksi.
+Untuk pengembangan lokal, API Node.js mendengarkan pada `127.0.0.1:3001` dan Vite meneruskan permintaan `/api` ke sana. Deployment Supabase memakai Edge Function `portal-api`; keduanya mempertahankan endpoint aplikasi yang sama.
 
 - `POST /api/auth/login`, `GET /api/auth/me`, dan `POST /api/auth/logout` mengelola sesi.
 - `POST /api/auth/register` membuat akun Mahasiswa. Admin yang sudah login dapat membuat akun Admin atau Mahasiswa melalui `POST /api/auth/users`.
-- Akun yang didaftarkan disimpan di `server/data/registered-users.json` dengan kata sandi dalam bentuk hash. Akun demo untuk autentikasi pengembangan tersimpan di `server/data/users.json`.
+- Dalam mode lokal, akun dan data memakai file JSON di `server/data/`. Pada deployment Supabase, data API disimpan di PostgreSQL Supabase.
 - Info pengguna yang sedang login disimpan di `localStorage` browser, sementara cookie sesi `HttpOnly` tetap divalidasi oleh API.
 - Registrasi dapat diakses melalui `/register` atau melalui menu Admin **Registrasi User** di `/admin/registrasi-user`.
 - Halaman admin menggunakan route bertingkat: `/admin` (Dashboard), `/admin/mahasiswa` (daftar), dan `/admin/mahasiswa/:id` (detail).
 - `GET/POST /api/students`, `PUT/DELETE /api/students/:id` hanya menerima sesi dengan permission `students:manage`.
-- Dosen, Mata Kuliah, dan Kelas menyediakan `GET/POST /api/{lecturers,courses,classes}` serta `PUT/DELETE /api/{lecturers,courses,classes}/:id`. Endpoint memakai permission masing-masing dan menyimpan data ke file JSON di `server/data/`.
+- Dosen, Mata Kuliah, dan Kelas menyediakan `GET/POST /api/{lecturers,courses,classes}` serta `PUT/DELETE /api/{lecturers,courses,classes}/:id`. Endpoint memakai permission masing-masing; mode lokal memakai file JSON, sedangkan deployment memakai PostgreSQL Supabase.
 - `PUT /api/auth/profile` dan `POST /api/auth/password` hanya menerima sesi admin.
 - Cookie sesi bersifat `HttpOnly` dan `SameSite=Strict`; cookie produksi juga memakai `Secure`.
-- Sesi disimpan di memori server dan otomatis berakhir setelah 8 jam; restart server akan meminta pengguna login kembali.
-- Data mahasiswa tersimpan pada `server/data/students.json`. Cadangkan file ini sebelum deploy; proses aplikasi harus memiliki izin tulis ke file tersebut.
+- Sesi lokal disimpan di memori server dan berakhir setelah 8 jam. Sesi deployment Supabase disimpan bersama state API di PostgreSQL.
+- Data contoh lokal tersimpan pada `server/data/`; Edge Function menginisialisasi salinan awal data akademik ke database Supabase pada request pertama.
 
-Belum ada database atau sistem akun yang disediakan oleh proyek awal. Karena itu, data mahasiswa menggunakan file JSON lokal dan akun contoh hanya aktif ketika server dijalankan dengan `NODE_ENV=development` (otomatis oleh `npm run dev`). `npm start` tidak mengaktifkan akun contoh dan memerlukan konfigurasi akun di bawah. Untuk produksi, setel `NODE_ENV=production` serta `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `STUDENT_USERNAME`, `STUDENT_EMAIL`, dan `STUDENT_PASSWORD` di lingkungan server. Kata sandi produksi wajib minimal 12 karakter. Anda juga dapat mengatur `ADMIN_NAME`, `STUDENT_NAME`, `STUDENT_NIM`, `STUDENT_MAJOR`, serta `API_PORT` dan `HOST`.
+Mode Node.js lokal memakai file JSON dan akun contoh hanya aktif saat `npm run dev`. `npm start` memerlukan variabel akun produksi. Untuk deployment Supabase, variabel akun awal diatur sebagai Edge Function Secrets seperti dijelaskan pada langkah deploy di bawah; password awal wajib minimal 12 karakter.
 
-Data Program Studi, informasi kampus, serta preferensi tampilan menggunakan `localStorage` browser. CRUD Mahasiswa, Dosen, Mata Kuliah, dan Kelas menggunakan API dan TanStack React Query; data akademik disimpan di file JSON pada `server/data/`. Perubahan profil admin dan kata sandi berlaku pada proses server yang sedang berjalan; konfigurasi akun awal akan digunakan kembali setelah server dimulai ulang.
+Data Program Studi, informasi kampus, serta preferensi tampilan menggunakan `localStorage` browser. CRUD Mahasiswa, Dosen, Mata Kuliah, dan Kelas menggunakan API dan TanStack React Query. Data serverless disimpan sebagai satu dokumen state di PostgreSQL dan perubahan memakai revision check untuk mencegah perubahan bersamaan saling menimpa.
 
-## Deploy ke Render
+## Deploy frontend di Vercel dan API/database di Supabase
 
-Proyek menyediakan Blueprint di `render.yaml`. Untuk deploy:
+Frontend tetap di Vercel. Vercel Function pada `api/proxy.js` meneruskan `/api/*` ke Supabase Edge Function `portal-api`; data dan sesi API disimpan di PostgreSQL Supabase.
 
-1. Buat repository GitHub **private** dan unggah kode proyek. Jangan unggah kata sandi atau rahasia lain.
-2. Di Render, pilih **New > Blueprint**, hubungkan repository tersebut, lalu pilih `render.yaml`.
-3. Isi variabel `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `STUDENT_USERNAME`, `STUDENT_EMAIL`, dan `STUDENT_PASSWORD` saat diminta. Gunakan username/email berbeda dan kata sandi minimal 12 karakter. Jangan menaruh kata sandi di file proyek.
-4. Deploy Blueprint. Render menjalankan `npm ci`, `npm run build`, lalu `npm start`. Setelah deploy selesai, buka URL layanan Render.
+1. Pastikan project Supabase sudah dibuat. Di terminal pada root repository, jalankan `npx supabase login`, lalu `npx supabase link --project-ref <project-ref>`. Project ref adalah bagian sebelum `.supabase.co` pada Project URL.
+2. Di Supabase Dashboard, buka **Edge Functions > Secrets** dan tambahkan `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `STUDENT_USERNAME`, `STUDENT_EMAIL`, dan `STUDENT_PASSWORD`. Gunakan username/email berbeda dan password minimal 12 karakter. `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` tersedia otomatis pada Edge Function.
+3. Jalankan `npx supabase db push` untuk membuat tabel dan fungsi penyimpanan, lalu `npx supabase functions deploy portal-api`.
+4. Di Vercel **Project Settings > Environment Variables**, tambahkan `SUPABASE_URL` (Project URL) dan `SUPABASE_SECRET_KEY` (secret API key). Jangan gunakan awalan `VITE_` dan jangan pernah menaruh key ini di frontend atau meng-commit `.env`.
+5. Redeploy Vercel. Pastikan **Root Directory** menunjuk ke folder yang berisi `package.json`, `vercel.json`, dan `api/`.
 
-Layanan gratis Render dapat berhenti saat tidak digunakan, dan sistem file-nya tidak persisten. Data akademik serta akun yang didaftarkan tersimpan sebagai JSON, sehingga perubahan tersebut dapat hilang ketika layanan restart atau deploy ulang. Untuk penggunaan berkelanjutan, pindahkan penyimpanan ke database atau persistent disk.
+Uji `/api/auth/me` pada domain Vercel. Respons JSON `{"user":null}` saat belum login menandakan jalur API berjalan. Pada request pertama, Edge Function menginisialisasi akun awal dan data akademik. Jika mendapatkan error konfigurasi akun, lengkapi secrets di langkah 2; jika mendapat error tabel, jalankan ulang `npx supabase db push`.
 
-## Deploy frontend di Vercel dan API di Render
-
-Folder `api/` menyediakan Vercel Function yang meneruskan request `/api/*` ke server backend. Dengan begitu, frontend tetap memakai URL Vercel yang sama dan cookie sesi login tetap first-party.
-
-1. Deploy backend ke Render menggunakan Blueprint di atas. Isi variabel akun produksi yang diminta, lalu salin URL layanan Render (misalnya `https://nama-layanan.onrender.com`).
-2. Di Vercel, buka **Project Settings > Environment Variables**, lalu tambahkan `API_BACKEND_URL` dengan URL origin Render tadi. Jangan tambahkan `/api` di akhir.
-3. Redeploy project Vercel agar fungsi proxy membaca variabel baru.
-
-Pastikan **Root Directory** project Vercel menunjuk ke root repository ini (folder yang berisi `package.json`, `vercel.json`, dan `api/`). Setelah deploy, buka `/api/auth/me` pada domain Vercel; endpoint harus mengembalikan JSON (`{"user":null}` tanpa sesi, bukan halaman HTML atau status `404`). Rewrite di `vercel.json` meneruskan `/api/*` ke `api/proxy.js` dan route frontend lainnya ke `index.html`. Jika respons JSON menyebut `API_BACKEND_URL`, tambahkan variabel tersebut lalu redeploy. Jangan menaruh kata sandi akun di environment variables Vercel; akun produksi dikonfigurasi di Render.
-
-Setelah itu, Vercel akan meneruskan request login dan API lainnya ke Render.
+`SUPABASE_URL` dan secret key di `.env` hanya untuk proses server/proxy. Secret key Supabase memberi akses istimewa dan tidak boleh dimasukkan ke file frontend atau variabel `VITE_*`.
 
 Jalankan `npm run lint`, `npm test`, dan `npm run build` untuk validasi lokal sebelum deploy.

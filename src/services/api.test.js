@@ -20,10 +20,13 @@ test('api explains non-JSON deployment responses', async (t) => {
   t.after(() => {
     globalThis.fetch = originalFetch
   })
-  globalThis.fetch = async () => new Response('<!DOCTYPE html>', { status: 404 })
+  globalThis.fetch = async () => new Response('<!DOCTYPE html>', {
+    status: 404,
+    headers: { 'x-api-proxy': 'supabase-edge-function' },
+  })
 
   await assert.rejects(
     api('/auth/login'),
-    /API mengembalikan respons bukan JSON \(HTTP 404\).*API_BACKEND_URL/,
+    /API mengembalikan respons bukan JSON \(HTTP 404\).*Edge Function portal-api/,
   )
 })

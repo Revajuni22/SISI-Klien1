@@ -48,22 +48,23 @@ function resolveTargetPath(requestUrl, request) {
 }
 
 export default async function handler(request, response) {
-  response.setHeader('x-api-proxy', 'vercel-proxy')
+  response.setHeader('x-api-proxy', 'supabase-edge-function')
 
-  const backendUrl = (process.env.API_BACKEND_URL || '').trim()
-  if (!backendUrl) {
-    sendJson(response, 503, { error: 'API_BACKEND_URL belum dikonfigurasi di Vercel.' })
+  const supabaseUrl = (process.env.SUPABASE_URL || '').trim()
+  const supabaseKey = (process.env.SUPABASE_SECRET_KEY || '').trim()
+  if (!supabaseUrl || !supabaseKey) {
+    sendJson(response, 503, { error: 'SUPABASE_URL dan SUPABASE_SECRET_KEY belum dikonfigurasi di Vercel.' })
     return
   }
 
-  let backend
+  let supabase
   try {
-    backend = new URL(backendUrl)
-    if (!['http:', 'https:'].includes(backend.protocol) || backend.pathname !== '/' || backend.search || backend.hash) {
-      throw new Error('API_BACKEND_URL harus berupa URL origin backend tanpa path.')
+    supabase = new URL(supabaseUrl)
+    if (!['http:', 'https:'].includes(supabase.protocol) || supabase.pathname !== '/' || supabase.search || supabase.hash) {
+      throw new Error('SUPABASE_URL harus berupa URL origin project tanpa path.')
     }
   } catch {
-    sendJson(response, 500, { error: 'Format API_BACKEND_URL tidak valid. Gunakan URL origin backend tanpa path /api.' })
+    sendJson(response, 500, { error: 'Format SUPABASE_URL tidak valid. Gunakan URL origin project Supabase.' })
     return
   }
 
@@ -75,13 +76,15 @@ export default async function handler(request, response) {
       return
     }
 
-    const targetUrl = new URL(targetPath, backend.origin)
-    if (targetUrl.origin !== backend.origin || !targetUrl.pathname.startsWith('/api/')) {
+    const functionPath = `/functions/v1/portal-api${targetPath}`
+    const targetUrl = new URL(`${functionPath}`, supabase.origin)
+    if (targetUrl.origin !== supabase.origin || !targetUrl.pathname.startsWith('/functions/v1/portal-api/api/')) {
       sendJson(response, 404, { error: 'Endpoint tidak ditemukan.' })
       return
     }
 
     const headers = new Headers()
+    headers.set('apikey', supabaseKey)
     for (const name of ['accept', 'content-type', 'cookie']) {
       if (request.headers?.[name]) headers.set(name, request.headers[name])
     }
@@ -112,7 +115,7 @@ export default async function handler(request, response) {
 
     response.end(Buffer.from(await upstream.arrayBuffer()))
   } catch (error) {
-    console.error('Gagal meneruskan request ke API backend:', error)
-    sendJson(response, 502, { error: 'API backend tidak dapat dihubungi.' })
+    console.error('Gagal meneruskan request ke Supabase Edge Function:', error)
+    sendJson(response, 502, { error: 'Supabase Edge Function tidak dapat dihubungi.' })
   }
 }
