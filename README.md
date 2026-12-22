@@ -88,7 +88,7 @@ Folder `api/` menyediakan Vercel Function yang meneruskan request `/api/*` ke se
 2. Di Vercel, buka **Project Settings > Environment Variables**, lalu tambahkan `API_BACKEND_URL` dengan URL origin Render tadi. Jangan tambahkan `/api` di akhir.
 3. Redeploy project Vercel agar fungsi proxy membaca variabel baru.
 
-Pastikan **Root Directory** project Vercel menunjuk ke root repository ini (folder yang berisi `package.json` dan `api/`). Setelah deploy, buka `/api/auth/me` pada domain Vercel; endpoint harus mengembalikan JSON (status `401` tanpa sesi juga normal), bukan halaman HTML atau status `404`. Jika mendapat `404`, pastikan deployment terbaru memuat `api/[...path].js`; jika respons JSON menyebut `API_BACKEND_URL`, tambahkan variabel tersebut lalu redeploy. Jangan menaruh kata sandi akun di environment variables Vercel; akun produksi dikonfigurasi di Render.
+Pastikan **Root Directory** project Vercel menunjuk ke root repository ini (folder yang berisi `package.json`, `vercel.json`, dan `api/`). Setelah deploy, buka `/api/auth/me` pada domain Vercel; endpoint harus mengembalikan JSON (`{"user":null}` tanpa sesi, bukan halaman HTML atau status `404`). Rewrite di `vercel.json` meneruskan `/api/*` ke `api/proxy.js` dan route frontend lainnya ke `index.html`. Jika respons JSON menyebut `API_BACKEND_URL`, tambahkan variabel tersebut lalu redeploy. Jangan menaruh kata sandi akun di environment variables Vercel; akun produksi dikonfigurasi di Render.
 
 Setelah itu, Vercel akan meneruskan request login dan API lainnya ke Render.
 
